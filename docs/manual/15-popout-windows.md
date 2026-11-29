@@ -377,7 +377,10 @@ export class ChartPanel {
   a panel in a pop-out opens in the main window. Prefer the library's own menus inside panels that
   can pop out, or give your library a container in the panel's document if it takes one. The
   library's own context menus, the toolbar flyout and the toolbar search's dropdown already open in
-  the window they were opened from.
+  the window they were opened from. That holds for a menu you open from a position too (1.13.0):
+  the function from `injectContextMenu()`, called with only `x`/`y` as a map's or a chart's own
+  menu hook does, opens the menu in the panel's window, with nothing for you to pass. The whole
+  rule is in [Chapter 8](08-overlays.md).
 
 `injectPanel().isPoppedOut` (a `Signal<boolean>`) says whether the panel is in its own window.
 `isFloating()` is also true then: the panel is a floating panel whose window the workspace doesn't
@@ -616,6 +619,10 @@ await expect(popup.locator('.ndd-toast')).toHaveCount(0);
 
 Without the stub, a toast raised while the pop-out is open shows in the pop-out. The pop-outs are
 asked first, so stubbing the main page's `hasFocus` changes nothing.
+
+The same goes for a context menu opened with only `x`/`y` by code that is not in a panel
+(`workspace.showContextMenu()`, 1.13.0): it opens in the window the user is in. A menu opened with
+an event, or from `injectContextMenu()` in a panel, doesn't depend on focus and needs no stub.
 
 ### Which window is in front
 

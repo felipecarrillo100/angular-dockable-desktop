@@ -7,6 +7,8 @@
  */
 import type { NddIcon } from './icon';
 import type { Label } from './types';
+import { focusedDocument, isRegistered } from './document-registry';
+import { docOf, isNode } from './dom-context';
 
 /** The optional checkbox column on a simple item. */
 export interface ContextMenuCheckbox {
@@ -53,6 +55,12 @@ export interface ShowContextMenuOptions {
   y?: number;
   items: ContextMenuItem[];
   /**
+   * The document the menu opens in (1.13.0): a pop-out window's, or the page's. Seldom needed.
+   * Left out, it is the `event`'s target's; with no event, the window of the panel that called
+   * `injectContextMenu()`, else the window the user is in. Ignored when its window has closed.
+   */
+  document?: Document;
+  /**
    * Where focus goes when the menu opens. `'menu'` (the default) focuses the menu itself, with no
    * item highlighted: ArrowDown then reaches the first item and ArrowUp the last. `'first-item'`
    * focuses the first enabled item, for a menu opened from the keyboard. When this is left out, a
@@ -63,6 +71,16 @@ export interface ShowContextMenuOptions {
   initialFocus?: 'menu' | 'first-item';
 }
 
+/**
+ * The document a menu opens in (1.13.0): the caller's `document` while its window is open, else
+ * the event's target's, else the one the user is in (a pop-out with focus), else the page's.
+ */
+export function menuDocument({ event, document: given }: Pick<ShowContextMenuOptions, 'event' | 'document'>): Document {
+  if (given && isRegistered(given)) return given;
+  if (isNode(event?.target)) return docOf(event.target);
+  return focusedDocument() ?? docOf(null);
+}
+
 /** A menu request as the workspace holds it. */
 export interface ContextMenuRequest {
   x: number;
@@ -70,9 +88,9 @@ export interface ContextMenuRequest {
   items: ContextMenuItem[];
   initialFocus: 'menu' | 'first-item';
   /**
-   * The body the menu renders into (1.12.0): the body of the document its opening event came
-   * from, chosen per open, so a menu opened in a pop-out window shows there. `null` or left out:
-   * the main one.
+   * The body the menu renders into (1.12.0): the body of the document the menu opens in (see
+   * {@link menuDocument}), chosen per open, so a menu opened in a pop-out window shows there.
+   * `null` or left out: the main one.
    */
   container?: HTMLElement | null;
 }

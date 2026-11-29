@@ -23,6 +23,10 @@
  *                    background, colour, --ndd-accent-color and font equal the page workspace's,
  *                    through a scheme switch (on <html>) and a skin switch (`__pg.skin` → tokyo, the
  *                    frame's data-ndd-skin checked); a <style> added to the page later applies there
+ *   menuFromPosition (rdd 7.13.0) a context menu opened from a position only, through the function
+ *                    the panel got from injectContextMenu() when it was created: in the page, in the
+ *                    pop-out once the panel is out (its hasFocus stubbed false, so only the panel's
+ *                    own window can put it there), in the page again after the return; at the click
  *   wrapper          (P4, rdd S4 + next.1) `?rc=1`: a runtime CSS-in-JS stand-in (one cache per
  *                    document, rules added with insertRule, so the head copy carries its <style>
  *                    empty) and the app's popoutWrapper: the frame's icon, a menu item's icon opened
@@ -455,6 +459,60 @@ await runBrowserGate('M19', { viewport: { width: 1400, height: 900 }, readyTimeo
     p.evaluate(() =>
       Array.from(document.querySelectorAll('style[data-rc]')).some(s => (s.textContent ?? '') === '' && (s.sheet?.cssRules.length ?? 0) > 0),
     );
+
+  // rdd 7.13.0: a context menu opened from a position, with no event, opens in the panel's window.
+
+  /** Where the menu is in `p`, against the button that opened it; null when it isn't there. */
+  const menuBy = p =>
+    p.evaluate(() => {
+      const menu = document.querySelector('.ndd-context-menu');
+      const btn = document.getElementById('po-menu-xy');
+      if (!menu || !btn) return null;
+      const m = menu.getBoundingClientRect();
+      const b = btn.getBoundingClientRect();
+      return {
+        label: menu.querySelector('.ndd-context-menu__label')?.textContent?.trim(),
+        // Opened at the click, the button's centre: its corner is inside the button.
+        atButton: m.left >= b.left && m.left <= b.right && m.top >= b.top && m.top <= b.bottom,
+      };
+    });
+
+  async function menuFromPosition() {
+    const step = 'menuFromPosition';
+    const shown = { label: 'From a position', atButton: true };
+    await openApp('po=1');
+    // pp is a tab behind p1: shown, so its button can be clicked.
+    await page.click('[data-ndd-tab="pp"]');
+    await wait(300);
+    await page.click('#po-menu-xy');
+    await page.waitForSelector('.ndd-context-menu');
+    check(step, same(await menuBy(page), shown), `in the page: ${JSON.stringify(await menuBy(page))}`);
+    await page.keyboard.press('Escape');
+    await page.waitForSelector('.ndd-context-menu', { state: 'detached' });
+
+    // The panel's own function, kept since it was created, with the pop-out's client coordinates.
+    const popup = await popOutByClick();
+    popup.setDefaultTimeout(5000);
+    // Playwright reports hasFocus() true in every page: with the pop-out's stubbed false, only the
+    // panel's own window can put the menu there, not "the window the user is in".
+    await popup.evaluate(() => {
+      document.hasFocus = () => false;
+    });
+    await popup.click('#po-menu-xy');
+    await popup.waitForSelector('.ndd-context-menu');
+    check(step, (await page.$('.ndd-context-menu')) === null, 'the menu opened in the page');
+    report[step] = await menuBy(popup);
+    check(step, same(report[step], shown), `in the window: ${JSON.stringify(report[step])}`);
+    await popup.click('.ndd-context-menu__item:has-text("From a position")');
+    await popup.waitForSelector('.ndd-context-menu', { state: 'detached' });
+
+    await Promise.all([popup.waitForEvent('close'), popup.click('.ndd-popout-frame__return')]);
+    await wait(300);
+    await page.click('#po-menu-xy');
+    await page.waitForSelector('.ndd-context-menu');
+    check(step, same(await menuBy(page), shown), `in the page after the return: ${JSON.stringify(await menuBy(page))}`);
+    noPopupErrors(step);
+  }
 
   async function wrapper() {
     const step = 'wrapper';
@@ -960,7 +1018,7 @@ await runBrowserGate('M19', { viewport: { width: 1400, height: 900 }, readyTimeo
     noPopupErrors(step);
   }
 
-  const cases = { outAndBack, closedByUser, withPopoutUrl, neighbours, blocked, fromPopOut, events, styles, wrapper, titleIcon, returnButton, zone, widget, widgetMenu, widgetFromOwner, focusAcross, focusWindow };
+  const cases = { outAndBack, closedByUser, withPopoutUrl, neighbours, blocked, fromPopOut, events, styles, wrapper, menuFromPosition, titleIcon, returnButton, zone, widget, widgetMenu, widgetFromOwner, focusAcross, focusWindow };
   for (const [name, run] of Object.entries(cases)) {
     if (only && !only.includes(name)) continue;
     try {

@@ -61,7 +61,7 @@ import { HOSTED_COMPONENT, optionsFor } from '../core/panel-options';
 import type { NddIcon } from '../core/icon';
 import { EventBus } from '../core/event-bus';
 import type { BuiltInEvents } from '../core/event-bus';
-import { menuInitialFocus, menuPosition } from '../core/context-menu';
+import { menuDocument, menuInitialFocus, menuPosition } from '../core/context-menu';
 import type { ContextMenuItem, ContextMenuRequest, ShowContextMenuOptions } from '../core/context-menu';
 import { defaultMessages, formatLabel } from '../core/messages';
 import { createToolbarState } from '../core/toolbar-state';
@@ -70,7 +70,7 @@ import { createOverlays } from '../core/overlays';
 import type { Overlays } from '../core/overlays';
 import { activeContributionSignal, createContributions } from '../core/contributions';
 import type { Contributions, PanelContribution } from '../core/contributions';
-import { docOf, isNode } from '../core/dom-context';
+import { docOf } from '../core/dom-context';
 
 /** One entry in the panel catalogue: an eager `component`, or a lazy `loadComponent`. */
 export type PanelDefinition =
@@ -1546,13 +1546,13 @@ export class Workspace<TEvents extends Record<string, unknown> = Record<string, 
    */
   showContextMenu(options: ShowContextMenuOptions): void {
     options.event?.preventDefault?.();
-    const from = options.event?.target;
+    // Its window (1.13.0): the caller's document, the event's target's, the one the user is in.
+    const doc = menuDocument(options);
     this.menu.set({
       ...menuPosition(options),
       items: options.items,
       initialFocus: menuInitialFocus(options),
-      // The opening event's own document (1.12.0): a menu opened in a pop-out window shows there.
-      container: isNode(from) ? docOf(from).body : null,
+      container: doc === docOf(null) ? null : doc.body,
     });
   }
 

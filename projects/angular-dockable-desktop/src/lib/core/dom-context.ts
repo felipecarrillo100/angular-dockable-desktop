@@ -33,8 +33,9 @@
  *   own render, which is the main window's;
  * - overlays (modals and drawers, `overlays/overlay-host.ts`): shown in the main document; their
  *   Escape listener acts only on an Escape pressed there;
- * - toasts: `toast()` is global, so the container stays on the main `<body>` (its card's own
- *   ResizeObserver and frame are element-relative);
+ * - toasts: `toast()` is global, so the page's container stays on the main `<body>`; a pop-out
+ *   gets a container of its own while it shows toasts raised with the user in it
+ *   (`toast/toasts.ts`; a card's own ResizeObserver and frame are element-relative);
  * - `injectColorScheme()` (`core/color-scheme.ts`) and the document mirror: the page's `<html>` is
  *   the authority for the scheme and direction (a pop-out mirrors it).
  * @internal

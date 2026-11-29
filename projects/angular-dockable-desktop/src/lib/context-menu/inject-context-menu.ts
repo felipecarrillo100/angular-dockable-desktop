@@ -19,10 +19,21 @@ import { Workspace } from '../workspace/workspace';
 import { PANEL_CONTEXT } from '../panel/panel-ref';
 import type { ContextMenuItem, ShowContextMenuOptions } from '../core/context-menu';
 
-/** A function that opens a context menu. Call in an injection context. */
+/**
+ * A function that opens a context menu. Call in an injection context.
+ *
+ * Called in a panel (or in a managed widget's content), a menu opened from a position, with no
+ * `event`, opens in the window that panel is in (1.13.0): a map or a chart hands its own
+ * context-menu hook a position only. The window is read when the menu is shown, so a function
+ * kept for the panel's whole life follows the panel into its own window and back.
+ */
 export function injectContextMenu(): (options: ShowContextMenuOptions) => void {
   const workspace = inject(Workspace);
-  return (options) => workspace.showContextMenu(options);
+  const here = inject(PANEL_CONTEXT, { optional: true })?.window;
+  return (options) => {
+    const panelDocument = options.event || options.document ? undefined : here?.().document;
+    workspace.showContextMenu(panelDocument ? { ...options, document: panelDocument } : options);
+  };
 }
 
 /**
