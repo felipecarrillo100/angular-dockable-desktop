@@ -510,6 +510,24 @@ and the menu appears at the pointer (or the first touch) and the event's default
 pass `x`/`y` instead to place it yourself. It is pulled back inside the viewport once it has a
 size, and closes on Escape, on an outside press, and when an item runs.
 
+**Which window it opens in** matters once a panel can be in
+[its own browser window](15-popout-windows.md). First match:
+
+1. `document`, when you pass it (1.13.0) and its window is still open. It wins over the `event`: a caller that names a document means it. Seldom needed.
+2. The `event`'s target's document, when you pass an `event`.
+3. With only `x`/`y`, from the function `injectContextMenu()` gave a panel or a managed widget's
+   content: the window that panel is in (1.13.0). It is read when the menu is shown, so a function
+   you keep for the panel's whole life (a map's own context-menu hook, which reports a position
+   and no event) follows the panel into its own window and back. `x`/`y` are client coordinates of
+   that window, which is what a map or a chart in the panel reports.
+4. With only `x`/`y`, from anywhere else (`workspace.showContextMenu()`): the window the user is
+   in (1.13.0), the rule toasts follow.
+5. The main window.
+
+So in a panel, use `injectContextMenu()`; `workspace.showContextMenu()` is the same menu for code
+that is not in a panel. Before 1.13.0 a menu opened with only `x`/`y` always showed in the main
+window.
+
 Focus moves into the menu when it opens: onto the menu itself, with no item highlighted, so the
 menu looks the same every time, whether it was opened with the mouse, from script (a map
 library's own right-click handling calling `showContextMenu`, say) or after a key press. A

@@ -273,7 +273,7 @@ Keyboard support follows the WAI-ARIA menu pattern. [Ch. 8](08-overlays.md)
 |---|---|
 | `NddContextMenuTemplate` | `<ng-template nddContextMenuTemplate let-items let-close="close">` inside `<ndd-context-menu>` — replaces the built-in menu rendering. [Ch. 8](08-overlays.md) |
 | `NddContextMenuTrigger` | `[nddContextMenu]="items"` — open these items (an array, or a getter read on opening) on right-click over the host element. [Ch. 8](08-overlays.md) |
-| `injectContextMenu()` | A function that opens a menu from `ShowContextMenuOptions`. [Ch. 8](08-overlays.md) |
+| `injectContextMenu()` | A function that opens a menu from `ShowContextMenuOptions`. Injected in a panel, a menu opened with only `x`/`y` shows in that panel's window (1.13.0). [Ch. 8](08-overlays.md) |
 | `injectPanelContextMenu(getter)` | Contribute items to *this panel's* own tab and title-bar menu; the getter is read each time the menu opens. [Ch. 3](03-panels.md) |
 
 | Type | |
@@ -284,7 +284,7 @@ Keyboard support follows the WAI-ARIA menu pattern. [Ch. 8](08-overlays.md)
 | `ContextMenuSeparator` | `{ separator: true }`. |
 | `ContextMenuSubMenu` | `label`, `title`, `items` — one level deep. |
 | `ContextMenuCheckbox` | The checkbox column on a simple item: `value`, `active`, `enabled`. |
-| `ShowContextMenuOptions` | `items`, a position from `event` or `x`/`y`, and `initialFocus` (`'menu'`, the default, or `'first-item'`). |
+| `ShowContextMenuOptions` | `items`, a position from `event` or `x`/`y`, `initialFocus` (`'menu'`, the default, or `'first-item'`), and `document` (1.13.0, seldom needed: the document to open in, a pop-out window's or the page's). |
 
 ## Panel overlay
 

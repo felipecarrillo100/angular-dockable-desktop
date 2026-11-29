@@ -55,5 +55,6 @@
   "popout-wrapper.spec.ts": 19,
   "pop-out-chrome.spec.ts": 20,
   "pop-out-widgets.spec.ts": 42,
-  "pop-out-focus.spec.ts": 20
+  "pop-out-focus.spec.ts": 20,
+  "pop-out-menu-document.spec.ts": 8
 }

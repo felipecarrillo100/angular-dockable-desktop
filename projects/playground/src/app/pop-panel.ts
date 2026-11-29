@@ -1,5 +1,5 @@
 import { ChangeDetectionStrategy, Component, ElementRef, afterNextRender, inject, input, signal, viewChild } from '@angular/core';
-import { Workspace, toast } from 'angular-dockable-desktop';
+import { Workspace, injectContextMenu, toast } from 'angular-dockable-desktop';
 import { injectRcClass, rcIcon } from './runtime-css';
 
 type W = Window & { __poLost?: number; __poGl?: WebGLRenderingContext | null; __poqResult?: unknown; __poMounts?: number };
@@ -20,6 +20,10 @@ const params = new URLSearchParams(location.search);
  *
  * `?rc=1` (P4): content styled by the runtime CSS-in-JS stand-in (runtime-css.ts), and a menu item's
  * and a toast's icon too: #po-rc, #po-menu, #po-toast.
+ *
+ * #po-menu-xy opens a context menu from a position only, with no event, through the function the
+ * panel got from `injectContextMenu()` when it was created: what a map's own context-menu hook
+ * does (1.13.0, rdd 7.13.0).
  */
 @Component({
   selector: 'pg-pop-panel',
@@ -36,6 +40,8 @@ const params = new URLSearchParams(location.search);
           @if (po2) {
             <button id="po-pop-q" (click)="popQ()">pop q</button>
           }
+          <!-- Stopped: the menu dismisses on a click reaching the window, this one included. -->
+          <button id="po-menu-xy" (click)="openMenuAt($event); $event.stopPropagation()">menu xy</button>
           <button id="po-plain" (click)="plain = plain + 1">plain</button>
           <span id="po-plain-out">{{ plain }}</span>
           <button id="po-arm" (click)="arm()">arm</button>
@@ -66,6 +72,8 @@ export class PopPanel {
   protected plain = 0;
   protected docPlain = 0;
   private readonly workspace = inject(Workspace);
+  /** As a map keeps it in its own context-menu hook: once, for the panel's whole life. */
+  private readonly menuHook = injectContextMenu();
   private readonly el = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
   private readonly canvas = viewChild.required<ElementRef<HTMLCanvasElement>>('canvas');
 
@@ -84,6 +92,10 @@ export class PopPanel {
 
   protected openMenu(event: MouseEvent): void {
     this.workspace.showContextMenu({ event, items: [{ label: 'Rc item', icon: rcIcon('menu'), action: () => undefined }] });
+  }
+
+  protected openMenuAt(event: MouseEvent): void {
+    this.menuHook({ x: event.clientX, y: event.clientY, items: [{ label: 'From a position', action: () => undefined }] });
   }
 
   protected raiseToast(): void {

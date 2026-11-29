@@ -352,6 +352,20 @@ vdd accounted for rdd's 26 suites; each lands in ndd through the vdd suite it be
 | `branding.browser.ts` brand-surface cases (7.3.0) — leftovers, layers, contrast, one input | `scripts/gates/browser/m17.mjs` (surfaces) |
 | `StylesheetContract.test.ts` — "corner contract" (2), "surface contract" (3) | `stylesheet.spec.ts` — the same, names kept |
 
+### rdd 7.13.0 a context menu from a position, traced (ndd 1.13.0)
+
+rdd 7.13.0 (vdd 1.15.0 made the same port): a menu opened with only `x`/`y` opens in the calling
+panel's window (read when the menu is shown), else in the window the user is in;
+`ShowContextMenuOptions.document` names one. ndd 1.13.0 has the same rule and the same option name.
+
+| rdd 7.13.0 | ndd 1.13.0 |
+|---|---|
+| `ShowContextMenuOptions.document` | the same |
+| `useContextMenu()` reads `PanelWindowContext` when the menu is shown | `injectContextMenu()` injects `PANEL_CONTEXT` (optional) and reads its `window` signal's `document` when the menu is shown |
+| a custom `ContextMenuAdapter` receives `document` | not ported: ndd has no adapter. A custom `nddContextMenuTemplate` renders in the page, as before (chapter 15) |
+| `PopOutMenuDocument.test.tsx` (MD1–MD5) | `test/components/pop-out-menu-document.spec.ts` XMD1–XMD3, XMD5 (8 tests); MD4 is the adapter |
+| `tests/browser/popout.browser.ts`, "a context menu opened from a position" | `scripts/gates/browser/m19.mjs`, the `menuFromPosition` case; the playground's `#po-menu-xy` |
+
 ### rdd 7.12.0 and 7.12.1 pop-out windows, traced
 
 rdd 7.12.0 is pop-out windows (stages S1–S7 and next.1, with 7.12.0's event timing); 7.12.1 lets a
